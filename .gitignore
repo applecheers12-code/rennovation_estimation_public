@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Production build
+dist/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Vercel local config & env pulls
+.vercel/
+
+# Tesseract OCR language data
+*.traineddata
+
+# OS files
+.DS_Store
+Thumbs.db
+implementation plan/*Streamlit*

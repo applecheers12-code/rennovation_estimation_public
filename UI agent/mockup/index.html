@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renovation Estimation Agent – UI draft</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--line:#e3e6eb;--text:#1c2430;--muted:#6b7585;--brand:#1f4f8f;--brand-soft:#e8f0fb;--warn:#fff3d6;--warn-line:#e0a800}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 24px;display:flex;align-items:center;gap:16px}
+  header h1{font-size:16px;margin:0;flex:1}
+  header .proj{color:var(--muted)}
+  nav{background:var(--card);border-bottom:1px solid var(--line);padding:0 24px;display:flex;gap:4px}
+  nav button{border:0;background:none;padding:12px 16px;font:inherit;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+  nav button.on{color:var(--brand);border-color:var(--brand);font-weight:600}
+  nav .sp{flex:1}
+  main{max-width:1100px;margin:24px auto;padding:0 24px}
+  section{display:none}section.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px;margin-bottom:16px}
+  h2{font-size:18px;margin:0 0 4px}h3{font-size:14px;margin:0 0 12px}
+  p.sub{color:var(--muted);margin:0 0 16px}
+  .row{display:flex;gap:16px;flex-wrap:wrap;align-items:end}
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+  input,select{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--text)}
+  input[type=number]{width:80px}
+  input.wide{width:340px}
+  button.btn{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer}
+  button.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+  .tabs2{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:16px}
+  .tabs2 button{border:0;background:#fff;padding:8px 16px;font:inherit;cursor:pointer}
+  .tabs2 button.on{background:var(--brand-soft);color:var(--brand);font-weight:600}
+  .drop{border:1px dashed #b8c0cc;border-radius:8px;padding:18px;text-align:center;color:var(--muted);min-width:200px;flex:1}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line)}
+  th{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
+  td.n,th.n{text-align:right}
+  tr.grp td{background:var(--bg);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  td input{width:100%}td input[type=number]{width:70px}
+  td input.txt{width:100%;min-width:120px}
+  .miss{background:var(--warn);border-color:var(--warn-line)}
+  .banner{background:var(--warn);border:1px solid var(--warn-line);border-radius:6px;padding:10px 14px;margin-bottom:16px;display:flex;gap:12px;align-items:center}
+  .banner span{flex:1}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .opt{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .opt:last-child{border:0}.opt .t{flex:1}
+  .tot{margin-left:auto;width:340px}
+  .tot div{display:flex;justify-content:space-between;padding:5px 0}
+  .tot .big{font-weight:700;font-size:16px;border-top:2px solid var(--text);margin-top:6px;padding-top:8px}
+  .muted{color:var(--muted)}
+  .note{font-size:12px;color:var(--muted)}
+  .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+  .pill{font-size:11px;background:var(--brand-soft);color:var(--brand);padding:2px 8px;border-radius:10px}
+  .plan{background:#f0f3f7;border:1px solid var(--line);border-radius:6px;height:150px;display:flex;align-items:center;justify-content:center;color:var(--muted);margin-bottom:12px}
+  .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:4px}
+  .lv{border:1px solid var(--line);border-radius:8px;padding:12px;cursor:pointer;margin:0;font-size:14px;color:var(--text);display:block}
+  .lv:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
+  .lv input{float:right}.lv .price{display:block;font-size:18px;font-weight:600;margin:4px 0}
+  .def{font-size:12px;color:var(--brand)}.defbox{display:none;font-size:12px;color:var(--muted);margin-top:8px}.defbox.open{display:block}
+  .sp td.n input{width:80px}
+  tr.off td:not(:first-child){opacity:.45}
+  details.room{background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:12px}
+  details.room summary{padding:12px 16px;cursor:pointer;font-weight:600;display:flex;justify-content:space-between}
+  details.room summary span{font-weight:400;color:var(--muted)}
+  td select{max-width:200px}
+  .spec-layout{display:grid;grid-template-columns:240px 1fr;gap:16px;align-items:start}
+  .side{padding:8px}
+  .side h4{margin:12px 8px 4px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .side button{display:flex;justify-content:space-between;width:100%;border:0;background:none;padding:8px;border-radius:6px;font:inherit;cursor:pointer;text-align:left}
+  .side button.on{background:var(--brand-soft);color:var(--brand);font-weight:600}
+  .side .total{border-top:1px solid var(--line);margin-top:10px;padding:10px 8px 4px;display:flex;justify-content:space-between;font-weight:700}
+  .phead{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline}
+  .phead h3{margin:0;font-size:16px}
+  .addrow{padding:8px}.addrow button{border:0;background:none;color:var(--brand);cursor:pointer;font:inherit}
+  tr.off td:not(:first-child){opacity:.45}
+  td.n input{width:84px}
+  @media(max-width:800px){.spec-layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Renovation Estimation Agent</h1>
+  <span class="proj" id="projName">No project open</span>
+  <button class="btn">user@example.com ▾</button>
+</header>
+<nav id="nav">
+  <button data-s="projects" class="on">Projects</button>
+  <button data-s="takeoff">1 · Measurement</button>
+  <button data-s="specs">2 · Specification</button>
+  <button data-s="boq">3 · Bill of Quantities</button>
+  <span class="sp"></span>
+  <button data-s="library">Library</button>
+</nav>
+
+<main>
+
+<!-- PROJECTS / NEW -->
+<section id="projects" class="on">
+  <div class="card">
+    <h2>New project</h2>
+    <p class="sub">Each address is stored as its own separate project.</p>
+    <div style="margin-bottom:16px"><label>Property address</label><input class="wide" id="addr" value="10 Example Street, London"></div>
+    <div class="tabs2" id="modeTabs"><button data-m="detail" class="on">Detailed (floor plans)</button><button data-m="quick">Quick estimate (£/m²)</button></div>
+
+    <div id="m-detail">
+      <div class="row">
+        <div class="drop"><b>Ground floor plan</b><br>PDF / JPG / PNG<br><br><button class="btn">Upload</button></div>
+        <div class="drop"><b>First floor plan</b><br>PDF / JPG / PNG<br><br><button class="btn">Upload</button></div>
+        <div class="drop"><b>Add floor</b><br>2F, basement…<br><br><button class="btn">+ Add</button></div>
+      </div>
+      <p class="note">Or <a href="#">import a measurement JSON</a> prepared elsewhere.</p>
+    </div>
+
+    <div id="m-quick" style="display:none">
+      <div class="row">
+        <div><label>Total floor area (m²)</label><input type="number" id="qa" value="95"></div>
+        </div>
+      <label style="margin-top:14px">Renovation level</label>
+      <div class="levels" id="levels">
+        <label class="lv"><input type="radio" name="lvl" value="900"><b>Light refurbishment</b><span class="price">£900 /m²</span>
+          <a href="#" class="def">Definition</a><div class="defbox">Decoration, flooring, new kitchen and bathroom in the same positions, minor electrical and plumbing, no structural work.</div></label>
+        <label class="lv"><input type="radio" name="lvl" value="1250" checked><b>Mid-range renovation</b><span class="price">£1,250 /m²</span>
+          <a href="#" class="def">Definition</a><div class="defbox">Full rewire, new plumbing and heating, layout changes with steels, new kitchen and bathrooms, plastering throughout, quality finishes.</div></label>
+        <label class="lv"><input type="radio" name="lvl" value="2000"><b>High specification</b><span class="price">£2,000 /m²</span>
+          <a href="#" class="def">Definition</a><div class="defbox">As mid-range, plus structural reconfiguration, premium kitchen and bathrooms, bespoke joinery, under-floor heating, lighting design, new windows.</div></label>
+      </div>
+      <p class="muted" style="margin:14px 0 0">Estimate (excl. VAT): <b id="qr" style="color:var(--text)"></b></p>
+      <p class="note">Rates are guide prices for 2026 and can be edited in the Library. You can convert this into a detailed room-by-room BoQ later.</p>
+    </div>
+    <div class="actions"><button class="btn pri" id="create">Create project &amp; continue</button></div>
+  </div>
+
+  <div class="card">
+    <h3>Your projects</h3>
+    <table>
+      <tr><th>Address</th><th>Mode</th><th>Updated</th><th class="n">Estimate (excl. VAT)</th></tr>
+      <tr><td><a href="#">18 Park Lane, CR0 1AB</a></td><td>Detailed</td><td>02 Nov 2026</td><td class="n">£41,230</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- MEASUREMENT -->
+<section id="takeoff">
+  <h2>Measurement</h2>
+  <p class="sub">Rooms read from your plans. Click any value to edit. Amber cells need your input.</p>
+  <div class="banner"><span><b>2 items need attention:</b> “Room (1)” has no name · Passage has no written dimensions.</span></div>
+  <div class="two" style="grid-template-columns:2fr 1fr">
+    <div class="card" style="padding:0">
+      <table id="tk">
+        <tr><th>Room</th><th class="n">L (m)</th><th class="n">W (m)</th><th class="n">H (m)</th><th class="n">Doors</th><th class="n">Windows</th><th class="n">Floor m²</th><th class="n">Wall m²</th></tr>
+      </table>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Floor plan</h3>
+        <div class="plan">Plan preview with D / W markers</div>
+        <div class="tabs2" id="wallMode"><button data-w="net" class="on">Net wall area</button><button data-w="gross">Gross</button></div>
+        <h3>Defaults (editable)</h3>
+        <div class="row">
+          <div><label>Door W × H (m)</label><input type="number" value="0.9" step="0.1" style="width:60px"> × <input type="number" value="2.1" step="0.1" style="width:60px"></div>
+          <div><label>Window height (m)</label><input type="number" value="1.5" step="0.1" style="width:70px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="actions"><button class="btn pri" data-go="specs">Continue to Specification</button></div>
+</section>
+
+<!-- SPECS -->
+<section id="specs">
+  <h2>Specification</h2>
+  <p class="sub">Select a room on the left, tick what is being done and adjust quantities. Unit costs are standard presets (supply + install, excl. VAT) that you can overwrite.</p>
+  <div class="spec-layout">
+    <aside class="card side" id="sp-side"></aside>
+    <div class="card" style="padding:0" id="sp-main"></div>
+  </div>
+  <div class="actions"><button class="btn pri" data-go="boq">Generate Bill of Quantities</button></div>
+</section>
+
+<!-- BOQ -->
+<section id="boq">
+  <div class="row" style="justify-content:space-between;margin-bottom:12px">
+    <div><h2>Bill of Quantities</h2><p class="sub" style="margin:0">All prices exclude VAT. Every cell is editable; edited cells are marked.</p></div>
+    <div class="row"><button class="btn">Download XLSX</button><button class="btn">CSV</button><button class="btn">PDF</button></div>
+  </div>
+  <div class="card" style="padding:0;overflow-x:auto">
+    <table id="bq"></table>
+  </div>
+  <button class="btn" id="addLine">+ Add line</button>
+  <div class="card tot" style="margin-top:16px">
+    <div><span>Material supply</span><span id="tm"></span></div>
+    <div><span>Trade labour</span><span id="tl"></span></div>
+    <div><span>Net construction cost</span><span id="tn"></span></div>
+    <div><span>Contingency <input type="number" id="cp" value="10" style="width:56px"> %</span><span id="tc"></span></div>
+    <div><span>Total excl. VAT</span><b id="te"></b></div>
+    <div><span><label style="display:inline"><input type="checkbox" id="vt"> Add VAT 20%</label></span><span id="tv">–</span></div>
+    <div class="big"><span>Estimated total</span><span id="tg"></span></div>
+  </div>
+</section>
+
+<!-- LIBRARY -->
+<section id="library">
+  <div class="row" style="justify-content:space-between;margin-bottom:12px">
+    <div><h2>Library</h2><p class="sub" style="margin:0">Master prices excl. VAT, stored in <code>cost_catalog.json</code>. Your own items are marked “custom”.</p></div>
+    <div class="row"><button class="btn">Import JSON</button><button class="btn">Export JSON</button><button class="btn pri">+ Add item</button></div>
+  </div>
+  <div class="card" style="padding:0;overflow-x:auto">
+    <table>
+      <tr><th>Item</th><th>Category</th><th>Unit</th><th class="n">Material £</th><th class="n">Labour £</th><th>Updated</th><th>Price check</th></tr>
+      <tr><td>Wall-hung WC</td><td>Sanitaryware</td><td>No.</td><td class="n"><input type="number" value="365"></td><td class="n"><input type="number" value="240"></td><td>08 Nov 2026</td><td><button class="btn">Search retailers ↗</button></td></tr>
+      <tr><td>Porcelain floor tiles</td><td>Finishes</td><td>m²</td><td class="n"><input type="number" value="32"></td><td class="n"><input type="number" value="45"></td><td>08 Nov 2026</td><td><button class="btn">Search retailers ↗</button></td></tr>
+      <tr><td>Boiler replacement (combi)</td><td>Whole house</td><td>item</td><td class="n"><input type="number" value="1800"></td><td class="n"><input type="number" value="900"></td><td>08 Nov 2026</td><td><button class="btn">Search retailers ↗</button></td></tr>
+      <tr><td>Feature wall panel <span class="pill">custom</span></td><td>Finishes</td><td>m²</td><td class="n"><input type="number" value="60"></td><td class="n"><input type="number" value="35"></td><td>09 Nov 2026</td><td><button class="btn">Search retailers ↗</button></td></tr>
+    </table>
+  </div>
+  <p class="note">“Search retailers” opens Screwfix, Toolstation, Wickes, Victorian Plumbing and others in new tabs; paste the price you find back into the row.</p>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const gbp=n=>'£'+Math.round(n).toLocaleString('en-GB');
+function show(id){$$('section').forEach(s=>s.classList.toggle('on',s.id===id));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===id));window.scrollTo(0,0)}
+$$('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.s));
+$$('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+$$('#modeTabs button').forEach(b=>b.onclick=()=>{$$('#modeTabs button').forEach(x=>x.classList.toggle('on',x===b));$('#m-detail').style.display=b.dataset.m==='detail'?'':'none';$('#m-quick').style.display=b.dataset.m==='quick'?'':'none'});
+$$('#wallMode button').forEach(b=>b.onclick=()=>$$('#wallMode button').forEach(x=>x.classList.toggle('on',x===b)));
+function quick(){const r=+document.querySelector('input[name=lvl]:checked').value,A=+$('#qa').value,t=A*r;$('#qr').textContent=gbp(t)}
+$('#qa').oninput=quick;$$('input[name=lvl]').forEach(i=>i.onchange=quick);quick();
+$$('.def').forEach(a=>a.onclick=e=>{e.preventDefault();e.stopPropagation();a.nextElementSibling.classList.toggle('open')});
+$('#create').onclick=()=>{$('#projName').textContent=$('#addr').value;show('takeoff')};
+
+// Takeoff sample rows: [name,L,W,H,doors,windows,missing]
+const rooms=[['GF',null],['Reception (rear)',3.37,3.52,2.61,1,1],['Reception (front)',3.66,3.50,2.59,1,1],['Dining room',4.67,3.88,2.39,1,2],['Room (1)',2.10,1.15,2.52,1,0,'name'],
+['1F',null],['Main bedroom',3.88,4.04,2.60,1,2],['Passage',null,null,2.50,0,0,'dim']];
+function row(r){if(r[1]===null&&r.length===2)return`<tr class="grp"><td colspan="8">${r[0]==='GF'?'Ground floor':'First floor'}</td></tr>`;
+ const m=r[6];return`<tr><td><input class="txt ${m==='name'?'miss':''}" value="${r[0]}"></td>
+ <td class="n"><input type="number" step="0.01" class="${m==='dim'?'miss':''}" value="${r[1]??''}"></td>
+ <td class="n"><input type="number" step="0.01" class="${m==='dim'?'miss':''}" value="${r[2]??''}"></td>
+ <td class="n"><input type="number" step="0.01" value="${r[3]}"></td>
+ <td class="n"><input type="number" value="${r[4]}" style="width:50px"></td><td class="n"><input type="number" value="${r[5]}" style="width:50px"></td>
+ <td class="n">${r[1]&&r[2]?(r[1]*r[2]).toFixed(1):'–'}</td><td class="n">${r[1]&&r[2]?Math.max(0,2*r[3]*(r[1]+r[2])-r[4]*1.89-r[5]*1.5*1.2).toFixed(1):'–'}</td></tr>`}
+$('#tk').insertAdjacentHTML('beforeend',rooms.map(row).join(''));
+
+// BoQ sample lines: [group,room,desc,qty,unit,mat,lab]
+const lines=[['General / Whole house'],['General','Full electrical rewire',95,'m²',38,62],['General','Boiler replacement (combi)',1,'item',1800,900],['General','Skip hire & soft strip-out',1,'item',450,600],
+['Ground floor'],['Reception (front)','Engineered oak flooring',12.8,'m²',42,28],['Reception (front)','Plaster, 2 coats emulsion (walls)',36.1,'m²',3,14],['WC','Wall-hung WC',1,'No.',365,240],
+['First floor'],['Bathroom','Porcelain floor tiles',4.1,'m²',32,45],['Bathroom','Bath',1,'No.',320,280]];
+function bqRender(){let h='<tr><th>Room</th><th>Description</th><th class="n">Qty</th><th>Unit</th><th class="n">Material £</th><th class="n">Labour £</th><th class="n">Material total</th><th class="n">Labour total</th><th class="n">Line total</th></tr>';
+ lines.forEach((l,i)=>{if(l.length===1){h+=`<tr class="grp"><td colspan="9">${l[0]}</td></tr>`;return}
+ h+=`<tr data-i="${i}"><td>${l[0]}</td><td><input class="txt" value="${l[1]}"></td>
+ <td class="n"><input type="number" step="0.1" data-k="2" value="${l[2]}"></td><td>${l[3]}</td>
+ <td class="n"><input type="number" data-k="4" value="${l[4]}"></td><td class="n"><input type="number" data-k="5" value="${l[5]}"></td>
+ <td class="n m"></td><td class="n a"></td><td class="n t"></td></tr>`});
+ $('#bq').innerHTML=h;$$('#bq input[data-k]').forEach(inp=>inp.oninput=()=>{lines[inp.closest('tr').dataset.i][inp.dataset.k]=+inp.value;inp.classList.add('miss');calc()});calc()}
+function calc(){let M=0,L=0;$$('#bq tr[data-i]').forEach(tr=>{const l=lines[tr.dataset.i],m=l[2]*l[4],a=l[2]*l[5];M+=m;L+=a;
+ tr.querySelector('.m').textContent=gbp(m);tr.querySelector('.a').textContent=gbp(a);tr.querySelector('.t').textContent=gbp(m+a)});
+ const n=M+L,c=n*($('#cp').value/100),e=n+c,v=$('#vt').checked?e*.2:0;
+ $('#tm').textContent=gbp(M);$('#tl').textContent=gbp(L);$('#tn').textContent=gbp(n);$('#tc').textContent=gbp(c);$('#te').textContent=gbp(e);$('#tv').textContent=v?gbp(v):'–';$('#tg').textContent=gbp(e+v)}
+$('#cp').oninput=calc;$('#vt').onchange=calc;
+$('#addLine').onclick=()=>{lines.push(['Custom','New item',1,'No.',0,0]);bqRender()};
+bqRender();
+
+// ---------- Specification ----------
+const OPT={
+ living:{Floor:[['Engineered oak',70],['Carpet',35],['LVT',55],['Sheet vinyl',30]],Walls:[['Plaster + 2 coat emulsion',32],['Paint only',10],['Wallpaper',22]],Ceiling:[['Skim + paint',25],['Paint only',8]]},
+ wet:{Floor:[['LVT',55],['Sheet vinyl',30],['Tile',85]],Walls:[['Half tile + paint',55],['Full-height tile',90],['Paint only',10]],Ceiling:[['Skim + paint',25],['Paint only',8]]},
+ kitchen:{Floor:[['Tile',85],['LVT',55],['Sheet vinyl',30]],Walls:OPT.living.Walls,Ceiling:[['Skim + paint',25],['Paint only',8]]}};
+OPT.bedroom={Floor:[['Carpet',35],['Engineered oak',70],['LVT',55]],Walls:OPT.living.Walls,Ceiling:OPT.living.Ceiling};
+const LIGHT=[['LED downlight',65],['Pendant light',110],['Wall light',95],['Under-cabinet LED strip',85]];
+const FIXT={wet:[['WC',600],['Basin',350],['Mirror',180],['Bathtub',650],['Tap',120],['Shower head',450],['Towel rail',280]],
+ kitchen:[['Kitchen units & worktop',9000],['Sink & tap',450],['Appliances (supply & fit)',3500]],living:[],bedroom:[]};
+const WH=[ // group,label,unit,qty,cost,on
+ ['Services','New gas supply','item',1,1500,0],['Services','Boiler replacement','item',1,3000,0],['Services','Smart thermostat','item',1,150,0],
+ ['Services','Full electrical rewire (incl. consumer unit)','item',1,66,1],['Services','Full re-pipe (heating & water)','item',1,45,0],
+ ['Structure & envelope','New roof','item',1,12250,0],['Structure & envelope','Roof repair','m²',70,340,0],['Structure & envelope','External wall re-plaster / render','m²',110,50,0],
+ ['Structure & envelope','Change all windows (double glazing)','m²',27,650,0],['Structure & envelope','New front door','No.',1,3000,0],['Structure & envelope','New garden door (1 m)','No.',1,1200,0],
+ ['Structure & envelope','Structural wall opening','item',1,2000,0],['Structure & envelope','New opening (non structural)','item',1,1000,0],['Structure & envelope','New stud partition wall','m²',0,100,0],
+ ['Structure & envelope','New gutter (uPVC)','m²',20,50,0],['Structure & envelope','New rainwater pipes (uPVC)','m²',20,50,0],
+ ['Internal & enabling','Skip hire & soft strip-out','item',1,1050,1],['Internal & enabling','New internal door','No.',9,185,0],['Internal & enabling','New skirting','m',120,25,0],
+ ['Internal & enabling','New ceilings (whole house)','m²',95,28,0],['Internal & enabling','Replaster walls & ceilings (re-skim)','m²',95,92,0]
+].map(w=>({grp:w[0],label:w[1],unit:w[2],qty:w[3],cost:w[4],on:!!w[5]}));
+function mkRoom(floor,name,type,q,lights){
+ const items=['Floor','Walls','Ceiling'].map(el=>({grp:'Finishes',label:el,opts:OPT[type][el],sel:0,unit:'m²',qty:q[el],cost:OPT[type][el][0][1],on:true}));
+ items.push({grp:'Lighting',label:'Lighting',opts:LIGHT,sel:0,unit:'No.',qty:lights,cost:LIGHT[0][1],on:true});
+ FIXT[type].forEach(f=>items.push({grp:'Fixtures',label:f[0],unit:'No.',qty:1,cost:f[1],on:type==='kitchen'?true:['WC','Basin','Tap'].includes(f[0])}));
+ return {floor,name,type,items}}
+const ROOMS=[mkRoom('Ground floor','Reception (front)','living',{Floor:12.8,Walls:36.1,Ceiling:12.8},4),
+ mkRoom('Ground floor','Kitchen / breakfast','kitchen',{Floor:7.9,Walls:24,Ceiling:7.9},6),
+ mkRoom('Ground floor','WC','wet',{Floor:2.3,Walls:14,Ceiling:2.3},1),
+ mkRoom('First floor','Main bedroom','bedroom',{Floor:18.9,Walls:44,Ceiling:18.9},5),
+ mkRoom('First floor','Bathroom','wet',{Floor:4.1,Walls:27,Ceiling:4.1},3)];
+ROOMS[4].items.forEach(i=>{if(['Mirror','Bathtub','Shower head','Towel rail'].includes(i.label))i.on=true});
+let SEL=-1;
+const tot=i=>i.on?i.qty*i.cost:0, sum=a=>a.reduce((t,i)=>t+tot(i),0);
+function spSide(){let h=`<button class="${SEL<0?'on':''}" data-r="-1"><span>General / whole house</span><span>${gbp(sum(WH))}</span></button>`,fl='';
+ ROOMS.forEach((r,i)=>{if(r.floor!==fl){fl=r.floor;h+=`<h4>${fl}</h4>`}h+=`<button class="${SEL===i?'on':''}" data-r="${i}"><span>${r.name}</span><span>${gbp(sum(r.items))}</span></button>`});
+ h+=`<div class="total"><span>Total excl. VAT</span><span>${gbp(sum(WH)+ROOMS.reduce((t,r)=>t+sum(r.items),0))}</span></div>`;
+ $('#sp-side').innerHTML=h;$$('#sp-side button').forEach(b=>b.onclick=()=>{SEL=+b.dataset.r;spMain();spSide()})}
+function spMain(){const items=SEL<0?WH:ROOMS[SEL].items,title=SEL<0?'General / whole house':ROOMS[SEL].name;
+ let h=`<div class="phead"><h3>${title}</h3><span class="muted" id="sp-sub"></span></div><table class="sp"><tr><th></th><th>Item</th><th class="n">Qty</th><th>Unit</th><th class="n">Unit cost £</th><th class="n">Total</th></tr>`,g='';
+ items.forEach((it,i)=>{if(it.grp!==g){g=it.grp;h+=`<tr class="grp"><td colspan="6">${g}</td></tr>`}
+  const lab=it.opts?`<span class="muted">${it.label}</span> <select data-i="${i}">${it.opts.map((o,k)=>`<option value="${k}" ${k===it.sel?'selected':''}>${o[0]}</option>`).join('')}</select>`:it.label;
+  h+=`<tr data-i="${i}" class="${it.on?'':'off'}"><td><input type="checkbox" ${it.on?'checked':''}></td><td>${lab}</td>
+  <td class="n"><input type="number" step="any" data-f="qty" value="${it.qty}"></td><td>${it.unit}</td><td class="n"><input type="number" step="any" data-f="cost" value="${it.cost}"></td><td class="n tt">${it.on?gbp(tot(it)):'–'}</td></tr>`;
+  const last=items[i+1]?.grp!==it.grp;
+  if(last&&it.grp==='Lighting')h+=`<tr><td></td><td colspan="5"><button class="btn" data-addlight>+ Add another light type</button></td></tr>`});
+ h+=`</table><div class="addrow"><button data-addcustom>+ Add custom item (description, unit, qty, cost)</button></div>`;
+ $('#sp-main').innerHTML=h;
+ const upd=tr=>{const it=items[tr.dataset.i];tr.classList.toggle('off',!it.on);tr.querySelector('.tt').textContent=it.on?gbp(tot(it)):'–'};
+ $$('#sp-main tr[data-i] input').forEach(inp=>inp.oninput=inp.onchange=()=>{const tr=inp.closest('tr'),it=items[tr.dataset.i];
+  if(inp.type==='checkbox')it.on=inp.checked;else{it[inp.dataset.f]=+inp.value;if(inp.dataset.f==='cost')inp.classList.add('miss')}upd(tr);spSide()});
+ $$('#sp-main select').forEach(se=>se.onchange=()=>{const it=items[se.dataset.i];it.sel=+se.value;it.cost=it.opts[it.sel][1];spMain();spSide()});
+ const al=$('[data-addlight]');if(al)al.onclick=()=>{const idx=items.map(x=>x.grp).lastIndexOf('Lighting');items.splice(idx+1,0,{grp:'Lighting',label:'Lighting',opts:LIGHT,sel:1,unit:'No.',qty:1,cost:LIGHT[1][1],on:true});spMain();spSide()};
+ $('[data-addcustom]').onclick=()=>{items.push({grp:'Custom',label:'New custom item',unit:'No.',qty:1,cost:0,on:true});spMain();spSide()}}
+spSide();spMain();
+</script>
+</body>
+</html>
