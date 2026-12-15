@@ -48,6 +48,7 @@ renovation-estimation-agent/
 ├── architecture/          # System architecture documentation
 ├── LICENSE                # MIT License
 ├── README.md              # Project overview & setup guide
+├── SECURITY.md            # Security policy & vulnerability reporting
 ├── USER_GUIDE.md          # 1-page quick start guide
 ├── index.html             # Vite entrypoint
 ├── vite.config.ts         # Vite configuration
@@ -130,6 +131,12 @@ Copy [.env.example](.env.example) to `.env.local` only if you want optional clou
 - **Exports:** `exceljs`, `jspdf`, `jspdf-autotable`
 - **Cloud Storage & Auth:** `@vercel/blob`, `@vercel/node`, `firebase`
 - **Testing:** `vitest`
+
+---
+
+## Security
+
+To report a vulnerability privately or review security boundaries, see [SECURITY.md](SECURITY.md).
 
 ---
 
